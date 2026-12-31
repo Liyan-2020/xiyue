@@ -224,6 +224,18 @@
       <button onclick="showUnknown()">只看未掌握</button>
       <button onclick="resetAll()">清空进度</button>
     </div>
+    <div class="toolbar" id="voiceBar" style="gap:10px;align-items:center;flex-wrap:wrap">
+      <span style="font-size:12px;color:#7b7f95">🐢 语速</span>
+      <input type="range" id="rateRg" min="0.4" max="0.9" step="0.05" value="0.55"
+             style="flex:1;min-width:110px;max-width:200px;accent-color:#5b7cfa"
+             oninput="setRate(this.value);document.getElementById('rateVal').textContent=this.value+'×'">
+      <b id="rateVal" style="font-size:12px;color:#5b7cfa;min-width:34px">0.55×</b>
+      <span style="font-size:12px;color:#7b7f95">👧 嗓音</span>
+      <select id="voiceSel" onchange="setVoice(this.value);sayWord(cur[cardI]||0)"
+              style="flex:1;min-width:120px;max-width:210px;font-size:12px;padding:6px 8px;border:1px solid #d8dcef;border-radius:8px;background:#fff;color:#3a3f52">
+        <option value="">载入中…</option>
+      </select>
+    </div>
     <div class="cardbox">
       <div class="card" id="card" onclick="flip()">
         <div class="pill" id="cPill"></div>
@@ -292,32 +304,62 @@ function tab(name){
 }
 
 /* ---------- 语音 ---------- */
-let voice=null, voices=[];
-function loadVoices(){ voices=speechSynthesis.getVoices();
-  voice = voices.find(v=>/en-US/i.test(v.lang)&&/natural/i.test(v.name))
+let voice=null, voices=[], femVoices=[];
+/* 女声优选顺序：Samantha(苹果温柔女声) > Karen > Moira > 其他含女名特征的 en-US 女声 */
+const VOICE_RANK=[
+  {re:/samantha/i,	w:100},
+  {re:/karen/i,	w:92},
+  {re:/moira/i,	w:88},
+  {re:/allison/i,	w:84},
+  {re:/ava|zoe|ivy|shelley|serena|lola|tessa|fiona/i, w:78},
+  {re:/google.*(us|en-us).*(female|studio)/i, w:74},
+  {re:/natural/i,	w:60},
+  {re:/female/i,	w:56}
+];
+/* 明确是男声的名字，降权避免被当成女声 */
+const MALE_RE=/david|mark|james|john|tom|michael|robert|william|daniel|alex|ryan|jason|george|charles|bruce|fred| guy\b|man\b|male/i;
+function voiceScore(v){
+  let s=-1;
+  if(!/^en(-|_)?US/i.test(v.lang) && !/^en/i.test(v.lang)) return -1;
+  for(const r of VOICE_RANK){ if(r.re.test(v.name||'')) s=Math.max(s,r.w); }
+  if(/^en-US/i.test(v.lang)) s=Math.max(s,20);      // 美式加分
+  if((/male/i.test(v.name||'')&&!/female/i.test(v.name||''))||MALE_RE.test(v.name||'')) s-=50;
+  return s;
+}
+function loadVoices(){
+  voices = ('speechSynthesis' in window) ? speechSynthesis.getVoices() : [];
+  femVoices = voices.filter(v=>voiceScore(v)>0).sort((a,b)=>voiceScore(b)-voiceScore(a));
+  const pref = (function(){try{return localStorage.getItem('voice')||'';}catch(e){return'';}})();
+  voice = (pref && femVoices.find(v=>v.name===pref))
+       || femVoices[0]
        || voices.find(v=>/en-US/i.test(v.lang))
-       || voices.find(v=>/en-/i.test(v.lang)) || null; }
+       || null;
+}
 if('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
-var RATE=0.7;
-try{ var _r=parseFloat(localStorage.getItem('spd')); if(_r>=0.5&&_r<=1)_RATE=_r; }catch(e){}
-function setRate(v){ RATE=Math.min(1,Math.max(0.5,parseFloat(v)||0.7)); try{localStorage.setItem('spd',RATE);}catch(e){} }
+var RATE=0.55;
+try{ var _r=parseFloat(localStorage.getItem('spd')); if(_r>=0.4&&_r<=1)RATE=_r; }catch(e){}
+function setRate(v){ RATE=Math.min(1,Math.max(0.4,parseFloat(v)||0.55)); try{localStorage.setItem('spd',RATE);}catch(e){} }
+function setVoice(name){ try{localStorage.setItem('voice',name||'');}catch(e){} loadVoices(); }
 function speak(text,rate,cb){
   if(!AUTO_ON && speechSynthesis) speechSynthesis.cancel();   // 自动朗读模式下不打断
   if(!('speechSynthesis' in window)){ if(cb)setTimeout(cb,600); return; }
   speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(text);
   u.lang='en-US'; u.rate=RATE; if(voice)u.voice=voice;
+  u.pitch=1.15;        // 稍微提亮，听起来更柔和可爱
+  u.volume=1;
   if(cb)u.onend=cb;
-  speechSynthesis.speak(u);
+  try{ speechSynthesis.speak(u); }
+  catch(e){ if(window.__ttsFail)window.__ttsFail(); else if(cb)setTimeout(cb,600); }
 }
 // 单词连读3次
 function sayWordSeq(i,n,done){ if(n<=0){done&&done();return;}
-  speak(DATA[i].w,0.85,()=>setTimeout(()=>sayWordSeq(i,n-1,done),350)); }
+  speak(DATA[i].w,0.75,()=>setTimeout(()=>sayWordSeq(i,n-1,done),450)); }
 function sayWord(i){ sayWordSeq(i,3); }
 function sayEx(i){
   const d=DATA[i];
   const en=d.ex.match(/[A-Za-z][^]*|[0-9]/)?d.ex:d.ex;
-  speak(en,0.9);
+  speak(en,0.8);
 }
 function sayBoth(i){ sayWordSeq(i,3,()=>setTimeout(()=>sayEx(i),400)); }
 
@@ -746,7 +788,28 @@ loadProg(); loadDay();
 try{ document.getElementById('cusN').textContent=CUSTOM.length; }catch(e){}
 applyFilters();
 renderDay();
+
+/* ---------- 语速 / 嗓音控件初始化 ---------- */
+(function initVoiceUI(){
+  var rg=document.getElementById('rateRg'), vl=document.getElementById('rateVal'),
+      sel=document.getElementById('voiceSel');
+  if(rg){ rg.value=RATE; if(vl)vl.textContent=(+RATE).toFixed(2)+'×'; }
+  function fill(){
+    if(!sel)return;
+    if(!femVoices.length){ sel.innerHTML='<option value="">本设备仅一种英文语音</option>'; return; }
+    var curName=(voice&&voice.name)||'';
+    sel.innerHTML=femVoices.map(function(v){
+      var lbl=v.name.replace(/\s*(Microsoft|Google|Apple|Samantha|Enhanced|Natural|Online\(Natural\)|-?\s*Windows|-?\s*iOS)\s*/g,'').trim()||v.name;
+      return '<option value="'+v.name.replace(/"/g,'')+'"'+(v.name===curName?' selected':'')+'>👧 '+lbl+'</option>';
+    }).join('');
+  }
+  fill();
+  if('speechSynthesis' in window){
+    var t=setInterval(function(){ if(femVoices.length){ fill(); clearInterval(t);} },400);
+    setTimeout(function(){clearInterval(t);},6000);
+  }
+})();
 </script>
-<div class="verbadge" id="verBadge">v1.5.6</div>
+<div class="verbadge" id="verBadge">v1.5.7</div>
 </body>
 </html>
