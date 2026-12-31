@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta name="version" content="1.5.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>小托福记单词 · RAZ O级</title>
 <style>
@@ -52,13 +53,15 @@
   .cn{color:#5a4a6e;font-size:14px;margin-top:6px}
   .ex{color:#6b5f7d;font-size:14px;margin-top:4px;font-style:italic;line-height:1.5}
   .exc{color:var(--sub);font-size:13px;margin-top:2px}
-  .acts{display:flex;gap:8px;margin-top:10px;align-items:center}
+  .acts{display:flex;gap:8px;margin-top:10px;align-items:stretch;flex-wrap:nowrap;width:100%;box-sizing:border-box}
+.acts>button,.cacts>button{flex:1 1 0;min-width:0;width:100%;max-width:100%;box-sizing:border-box;text-align:center;white-space:nowrap;padding:10px 2px}
   .spk{border:2px solid var(--line);background:#fff;border-radius:22px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;color:var(--sub);transition:.2s}
   .spk:hover{border-color:var(--brand);color:var(--brand);transform:translateY(-1px)}
   .spk:active{background:var(--soft)}
-  .ok{margin-left:auto;border:0;background:var(--ok);color:#fff;border-radius:22px;padding:8px 16px;font-size:13px;cursor:pointer;font-weight:700;box-shadow:none;transition:.2s}
-  .ok:hover{transform:translateY(-1px)}
-  .ok.done{background:#e9f8f1;color:var(--ok);box-shadow:none}
+  /* 每日任务 与 卡片记忆 共用同一套按钮样式 */
+  .ok{box-sizing:border-box;flex:1 1 0;min-width:0;white-space:nowrap;border:1.5px solid #e2e8f0;background:#fff;color:var(--sub);border-radius:14px;padding:12px 4px;font-size:14px;cursor:pointer;font-weight:700;box-shadow:none;transition:.2s}
+  .ok:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+  .ok.done{background:#f0fdf4;color:#16a34a;border-color:#bbf7d0}
   /* 卡片模式 */
   .cardbox{display:flex;flex-direction:column;align-items:center}
   .card{position:relative;overflow:hidden;width:100%;min-height:280px;background:var(--card);border:3px solid #fff;border-radius:32px;
@@ -76,9 +79,9 @@
   .card .tagrev{left:14px;background:#fef3c7;color:#b45309}
   .card .taglv{right:14px;background:#eef2f7;color:#64748b}
   .card .taglast{right:14px;background:#f5f3ff;color:#7c6ad8}
-  .card .cacts{display:flex;gap:8px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+  .card .cacts{display:flex;gap:8px;justify-content:stretch;margin-top:18px;flex-wrap:nowrap;width:100%;box-sizing:border-box}
   .grade{display:flex;flex-wrap:nowrap;gap:8px;justify-content:stretch;width:100%;box-sizing:border-box;margin-top:6px}
-  .grade button{flex:1 1 0;min-width:0;width:100%;padding:13px 2px;border-radius:14px;border:1.5px solid #e2e8f0;background:#fff;font-size:14px;line-height:1.3;white-space:nowrap;font-weight:700;cursor:pointer;transition:.15s;box-sizing:border-box}
+  .grade button{flex:1 1 0;min-width:0;width:100%;max-width:100%;padding:13px 2px;border-radius:14px;border:1.5px solid #e2e8f0;background:#fff;font-size:14px;line-height:1.3;white-space:nowrap;font-weight:700;cursor:pointer;transition:.15s;box-sizing:border-box}
   .grade .g1{color:#16a34a;border-color:#bbf7d0;background:#f0fdf4}
   .grade .g2{color:#d97706;border-color:#fde68a;background:#fffbeb}
   .grade .g3{color:#dc2626;border-color:#fecaca;background:#fef2f2}
@@ -102,6 +105,8 @@
   .daybox{background:var(--soft);border:1px solid #cfe0f3;color:var(--ink);border-radius:24px;padding:18px 20px;margin-bottom:14px;box-shadow:none}
   .daybox h2{margin:0 0 4px;font-size:17px;text-shadow:0 1px 2px rgba(200,90,120,.25)}
   .daybox .dset{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;flex-wrap:wrap;font-weight:600}
+  .daybox .dset button.mini{background:#eef4ff;color:#1d4ed8;border:1px solid #c7d7fe;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:700;white-space:nowrap;flex:0 0 auto}
+  .daybox .dset button.mini.on{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
   .daybox input{width:64px;padding:7px;border-radius:12px;border:0;text-align:center;font-size:14px;font-weight:700;color:var(--brand)}
   .daybox button{background:#fff;color:var(--brand);border:0;border-radius:20px;padding:9px 16px;font-weight:800;cursor:pointer;font-size:13px;box-shadow:none;transition:.2s}
   .daybox button:hover{transform:translateY(-1px)}
@@ -112,7 +117,11 @@
   .daymeta{display:flex;justify-content:center;gap:6px;margin-top:16px}
   .daymeta .pill{background:transparent;padding:0;font-size:11px;color:#b3bcc9;border:none}
 /* ===== 移动端自适应（小屏防错位） ===== */
+@media (hover:none){
+  .grade button:hover,.nav button:hover,.card .spk:hover,.daybox button:hover{transform:none;box-shadow:none}
+}
 @media (max-width:640px){
+  :root{--gutter:10px}
   .wrap{padding:12px 10px 70px;}
   header{gap:8px;margin-bottom:10px;flex-wrap:wrap}
   h1{font-size:19px}
@@ -125,8 +134,13 @@
   .card .ccn{font-size:16px !important}
   .card .cex{font-size:15px;line-height:1.55}
   .card .cexc{font-size:13px}
-  .card .cacts{gap:6px;margin-top:14px;flex-wrap:nowrap}
-  .card .cacts .spk{flex:1 1 0;min-width:0;padding:7px 2px;font-size:12px;white-space:nowrap}
+  .card .cacts{gap:8px;margin-top:16px}
+  .card .cacts .spk{font-size:13px}
+  .nav{display:flex;gap:8px;flex-wrap:nowrap;width:100%;box-sizing:border-box}
+  .nav>button{flex:1 1 0;min-width:0;width:100%;white-space:nowrap;padding:13px 2px;border-radius:14px;font-size:14px;font-weight:700;border:1.5px solid #e2e8f0;background:#fff;color:var(--sub);cursor:pointer}
+  .nav button.main{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .nav button.ok{color:#16a34a;border-color:#bbf7d0;background:#f0fdf4}
+  .nav button.ok.done{opacity:.6}
   .card .pill{font-size:11px;padding:3px 9px}
   .grade{gap:6px;margin-top:12px !important}
   .grade button{font-size:13px;padding:12px 2px;border-radius:12px}
@@ -145,6 +159,17 @@
   .card .cacts .spk{font-size:11px}
   h1{font-size:17px}
 }
+
+  .grade button.on{outline:2px solid currentColor;outline-offset:-2px;font-weight:800}
+  .grade button.g1.on{background:#dcfce7;border-color:#4ade80;color:#15803d}
+  .grade button.g2.on{background:#fef9c3;border-color:#fde047;color:#a16207}
+  .grade button.g3.on{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
+  #cardGrade{margin-top:10px}
+  /* 版本号 */
+  .verbadge{position:fixed;right:10px;bottom:8px;z-index:60;font-size:11px;line-height:1;color:#94a3b8;
+    background:rgba(255,255,255,.82);border:1px solid #e2e8f0;border-radius:10px;padding:4px 8px;
+    font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.3px;pointer-events:none;user-select:none}
+  @media (max-width:400px){.verbadge{font-size:10px;padding:3px 7px;right:8px;bottom:6px}}
 </style>
 </head>
 <body>
@@ -168,7 +193,21 @@
       <div class="dset">
         每日新词 <input type="number" id="perDay" min="3" max="60" value="10"> 个
         <button onclick="setupDay()">生成今日任务</button>
+        <button id="autoBtn" class="mini" onclick="toggleAuto()">🔊 自动朗读：关</button>
         <button onclick="replayAll()">🔁 循环播放今日</button>
+        <button class="mini" onclick="toggleAdd()">➕ 手动加词</button>
+      </div>
+      <div id="addBox" style="display:none;margin-top:10px;padding:10px 12px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;text-align:left">
+        <div style="font-size:12px;color:#64748b;line-height:1.6;margin-bottom:8px">
+          一行一个单词，或写「单词 中文」；也支持逗号分隔。已加 <b id="cusN">0</b> 个
+        </div>
+        <textarea id="cusTxt" rows="3" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;font-family:inherit;resize:vertical" placeholder="例如：&#10;absurd 荒谬的&#10;benevolent 仁慈的&#10;candidate"></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+          <button class="primary" onclick="addCustom()">加入今日任务</button>
+          <button onclick="clearCustom()">清空自加词</button>
+          <button class="mini" onclick="toggleAdd()">收起</button>
+        </div>
+        <div id="cusMsg" style="font-size:12px;margin-top:6px;color:#64748b"></div>
       </div>
       <div class="dayprog"><i id="dayProg"></i></div>
       <div style="font-size:12px;margin-top:6px;opacity:.9" id="dayStat">还没开始</div>
@@ -197,15 +236,11 @@
           <div class="cexc" id="cExC"></div>
         </div>
       </div>
-      <div class="acts" style="justify-content:center">
-        <button class="spk" onclick="event.stopPropagation();sayWord(cardI)">🔊 单词×3</button>
-        <button class="spk" onclick="event.stopPropagation();sayEx(cardI)">🔊 例句</button>
-        <button class="spk" onclick="event.stopPropagation();sayBoth(cardI)">🔊 全读</button>
-        <button class="ok" id="okBtn" onclick="event.stopPropagation();toggleOk(cardI)">✓ 已掌握</button>
-      </div>
-      <div class="nav">
-        <button onclick="prev()">← 上一个</button>
-        <button class="main" onclick="next()">下一个 →</button>
+      <div class="acts" id="cardActs"></div>
+      <div class="grade" id="cardGrade">
+        <button class="g1" onclick="rateCard(1)">✓已会</button>
+        <button class="g2" onclick="rateCard(2)">△有点难</button>
+        <button class="g3" onclick="rateCard(3)">✕超级难</button>
       </div>
       <div class="ctr" id="ctr">0 / 0</div>
     </div>
@@ -213,7 +248,7 @@
 
   <!-- 列表 -->
   <div class="panel" id="p-list">
-    <input class="search" id="q" placeholder="🔍 搜索单词 / 中文 / 例句…" oninput="render()">
+    <input class="search" id="q" placeholder="🔍 搜索单词 / 中文 / 例句…（含自加词）" oninput="render()">
     <div class="filters" id="listFilters"></div>
     <div class="toolbar">
       <span class="grow"></span>
@@ -263,11 +298,15 @@ function loadVoices(){ voices=speechSynthesis.getVoices();
        || voices.find(v=>/en-US/i.test(v.lang))
        || voices.find(v=>/en-/i.test(v.lang)) || null; }
 if('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+var RATE=0.7;
+try{ var _r=parseFloat(localStorage.getItem('spd')); if(_r>=0.5&&_r<=1)_RATE=_r; }catch(e){}
+function setRate(v){ RATE=Math.min(1,Math.max(0.5,parseFloat(v)||0.7)); try{localStorage.setItem('spd',RATE);}catch(e){} }
 function speak(text,rate,cb){
+  if(!AUTO_ON && speechSynthesis) speechSynthesis.cancel();   // 自动朗读模式下不打断
   if(!('speechSynthesis' in window)){ if(cb)setTimeout(cb,600); return; }
   speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(text);
-  u.lang='en-US'; u.rate=rate||0.9; if(voice)u.voice=voice;
+  u.lang='en-US'; u.rate=RATE; if(voice)u.voice=voice;
   if(cb)u.onend=cb;
   speechSynthesis.speak(u);
 }
@@ -282,6 +321,24 @@ function sayEx(i){
 }
 function sayBoth(i){ sayWordSeq(i,3,()=>setTimeout(()=>sayEx(i),400)); }
 
+/* ---------- 自动朗读（切词后延时约1s自动播） ---------- */
+var AUTO_ON=false, autoTimer=null, autoTarget=null, AUTO_DELAY=1000;
+function stopAuto(){ AUTO_ON=false; autoTarget=null; if(autoTimer){clearTimeout(autoTimer);autoTimer=null;}
+  if('speechSynthesis' in window) speechSynthesis.cancel(); }
+function armAuto(i,delay){
+  autoTarget=i;
+  if(autoTimer){ clearTimeout(autoTimer); autoTimer=null; }
+  if(!AUTO_ON) return;
+  autoTimer=setTimeout(function(){ if(AUTO_ON&&autoTarget===i) sayWord(i); }, delay==null?AUTO_DELAY:delay);
+}
+function toggleAuto(){
+  var b=document.getElementById('autoBtn'); if(!b) return;
+  if(AUTO_ON){ stopAuto(); b.classList.remove('on'); b.textContent='🔊 自动朗读：关'; return; }
+  AUTO_ON=true; b.classList.add('on'); b.textContent='🔊 自动朗读：开';
+  var i = inDayView() && typeof dayCur!=='undefined' && dayCur.length ? undefined : cur[cardI];
+  if(inDayView() && typeof dayCur!=='undefined' && dayCur.length) i=dayCur[0];
+  if(i!==undefined && i!==null) armAuto(i,300);
+}
 /* ---------- 循环播放 ---------- */
 let loopQueue=[], loopIdx=0, looping=false;
 function replayAll(){
@@ -339,7 +396,7 @@ function applyFilters(){
   DATA.forEach((d,i)=>{
     if(!matchFilters(d)) return;
     if(onlyUnknown && DONE[i]) return;
-    if(q && !(d.w.toLowerCase().includes(q)||d.cn.includes(q)||d.ex.toLowerCase().includes(q))) return;
+    if(q && !(wName(d).toLowerCase().includes(q)||d.cn.includes(q)||d.ex.toLowerCase().includes(q))) return;
     cur.push(i);
   });
   sortCur();
@@ -367,7 +424,7 @@ function render(){
   box.innerHTML=cur.map(i=>{const d=DATA[i];
     return `<div class="item">
       <div class="top">
-        <span class="w">${d.w}</span><span class="ip">${d.ip}</span>
+        <span class="w">${wName(d)}</span><span class="ip">${d.ip}</span>
         <span class="tag ${lvClass(d.lv)}">${lvText(d.lv)}</span>
         <span class="star">${'★'.repeat(d.star)}</span>
         ${DONE[i]?'<span class="tag" style="background:#e7f7ef;color:var(--ok)">已掌握</span>':''}
@@ -375,18 +432,24 @@ function render(){
       <div class="cn">${d.cn}</div>
       <div class="ex">${d.ex}</div>
       <div class="exc">${d.exc}</div>
-      <div class="acts">
-        <button class="spk" onclick="sayWord(${i})">🔊 单词×3</button>
-        <button class="spk" onclick="sayEx(${i})">🔊 例句</button>
-        <button class="ok ${DONE[i]?'done':''}" onclick="toggleOk(${i})">${DONE[i]?'✓ 已掌握':'标为已掌握'}</button>
-      </div></div>`;}).join('');
+      <div class="acts">${spkRow(i,false)}</div>
+        </div>`;}).join('');
+}
+
+/* ---------- 音频按钮行（每日任务 / 卡片记忆 共用，保证两页完全一致） ---------- */
+function spkRow(i,stop){
+  const se=stop?'event.stopPropagation();':'';
+  return `<button class="spk" onclick="${se}sayWord(${i})">单词×3</button>`+
+         `<button class="spk" onclick="${se}sayEx(${i})">例句</button>`+
+         `<button class="spk" onclick="${se}sayBoth(${i})">全读</button>`;
 }
 
 /* ---------- 卡片 ---------- */
 function loadCard(){
   if(!cur.length){ document.getElementById('cW').textContent='无单词'; return; }
+  DATA.forEach(function(x){ /* noop */ });
   const i=cur[cardI], d=DATA[i];
-  document.getElementById('cW').textContent=d.w;
+  document.getElementById('cW').textContent=wName(d);
   document.getElementById('cIp').textContent=d.ip;
   document.getElementById('cPill').textContent=lvText(d.lv)+'  '+'★'.repeat(d.star);
   document.getElementById('cCn').textContent=d.cn;
@@ -394,7 +457,9 @@ function loadCard(){
   document.getElementById('cExC').textContent=d.exc;
   document.querySelector('.hint').style.display='block';
   document.getElementById('cBack').style.display='none';
+  document.getElementById('cardActs').innerHTML=spkRow(i,true);
   updateCtr();
+  armAuto(i);
 }
 let flipped=false;
 function flip(){
@@ -403,15 +468,29 @@ function flip(){
   back.style.display=flipped?'block':'none';
   hint.style.display=flipped?'none':'block';
 }
+/* 卡片页评级：与每日任务共用 PROG 体系，按钮样式一致 */
+function rateCard(level){
+  const i=cur[cardI]; if(i===undefined)return;
+  gradeWord(i,level); updateCtr(); render();
+  if(typeof inDayView==='function'&&inDayView())renderDay();
+  render(); hlGrade();
+  if(level===1){ setTimeout(()=>{ if(cardI<cur.length-1) next(); },260); }
+}
+function hlGrade(){
+  const i=cur[cardI];
+  const p=(typeof PROG!=='undefined')?PROG[i]:null;
+  const box=document.getElementById('cardGrade');
+  if(!box)return;
+  [...box.children].forEach(b=>b.classList.remove('on'));
+  if(p&&p.s){ const el=box.children[p.s-1]; if(el)el.classList.add('on'); }
+}
 function next(){ flipped=false; cardI=(cardI+1)%cur.length; loadCard(); }
 function prev(){ flipped=false; cardI=(cardI-1+cur.length)%cur.length; loadCard(); }
 function updateCtr(){
   document.getElementById('ctr').textContent=(cur.length?cardI+1:0)+' / '+cur.length;
   const i=cur[cardI];
-  const btn=document.getElementById('okBtn');
   if(i===undefined){return;}
-  btn.textContent=DONE[i]?'✓ 已掌握':'标为已掌握';
-  btn.classList.toggle('done',!!DONE[i]);
+  hlGrade();
   document.getElementById('doneN').textContent=Object.keys(DONE).length;
 }
 
@@ -462,6 +541,105 @@ function newPool(){
     .sort((a,b)=>DATA[b].star-DATA[a].star||a-b);
 }
 
+/* ================= 手动添加单词（存本机，加入今日任务） ================= */
+const LS_CUS='wb_custom_'+CFG.level;
+let CUSTOM=[];
+function loadCustom(){ try{ CUSTOM=JSON.parse(localStorage.getItem(LS_CUS))||[]; }catch(e){ CUSTOM=[]; } }
+function saveCustom(){ localStorage.setItem(LS_CUS,JSON.stringify(CUSTOM)); }
+// 解析输入：换行 / 逗号 / 分号 / 制表符分隔；每项支持「单词 中文」
+function parseWords(txt){
+  const lines=txt.split(/[\n\r]+/);
+  const seen={}, out=[];
+  lines.forEach(line=>{
+    line=line.trim();
+    if(!line) return;
+    let cn='';
+    let m=line.match(/^(.*?[A-Za-z])[\s\-\u2014:：,，]+([^\x00-\x7f].*)$/);
+    if(m){ line=m[1].trim(); cn=m[2].trim(); }
+    if(/^[^\x00-\x7f]/.test(line)) return;
+    line.split(/[,;，；\t]+/).forEach(seg=>{
+      seg=seg.trim().replace(/^[^A-Za-z]+|[^A-Za-z\.\'\-]+$/g,'');
+      if(!seg || !/[a-zA-Z]/.test(seg)) return;
+      const key=seg.toLowerCase();
+      if(seen[key]) return; seen[key]=1;
+      out.push({w:seg, ip:'', cn:cn||'（未填写释义）', ex:'', exc:''});
+    });
+  });
+  return out;
+}
+function customMsg(t,color){
+  const el=document.getElementById('cusMsg'); if(!el)return;
+  el.textContent=t; el.style.color=color||'#64748b';
+}
+function toggleAdd(){
+  const b=document.getElementById('addBox');
+  if(!b)return;
+  const hide=b.style.display!=='none';
+  b.style.display=hide?'none':'block';
+  if(!hide){ document.getElementById('cusN').textContent=CUSTOM.length; customMsg(''); }
+}
+function addCustom(){
+  const ta=document.getElementById('cusTxt'); if(!ta)return;
+  const list=parseWords(ta.value);
+  if(!list.length){ customMsg('没识别到单词，请检查格式（一行一个，如：absurd 荒谬的）','#dc2626'); return; }
+  const have={}; DATA.forEach((d,i)=>{ if(!String(d.w).startsWith('__CUS__')) have[d.w.toLowerCase()]=i; });
+  let added=0, dup=0;
+  list.forEach(o=>{
+    const key=o.w.toLowerCase();
+    if(have[key]!==undefined){ dup++; return; }
+    have[key]=DATA.length;
+    DATA.push({w:'__CUS__'+o.w, ip:o.ip, cn:o.cn, ex:o.ex, exc:o.exc, lv:'拓展', star:3});
+    CUSTOM.push({w:o.w, cn:o.cn, ex:o.ex, exc:o.exc}); added++;
+  });
+  if(added){ saveCustom(); saveCusBackup(); }
+  ta.value='';
+  document.getElementById('cusN').textContent=CUSTOM.length;
+  if(typeof document.getElementById('total')!=='undefined') document.getElementById('total').textContent=DATA.length;
+  if(typeof document.getElementById('allN')!=='undefined') document.getElementById('allN').textContent=DATA.length;
+  try{ buildFilters('cardFilters'); buildFilters('listFilters'); }catch(e){}
+  customMsg('已加入 '+added+' 个'+(dup?('，'+dup+' 个已在词库中跳过'):'')+'，点「生成今日任务」即可开始学', added?'#16a34a':'#d97706');
+  if(added && typeof inDayView==='function' && inDayView()){ setupDay(); }
+}
+function clearCustom(){
+  if(!CUSTOM.length){ customMsg('还没有自加的词'); return; }
+  if(!confirm('清空全部自加单词？（内置词库不受影响）')) return;
+  const drop={}; CUSTOM.forEach(c=>drop['__CUS__'+c.w.toLowerCase()]=1);
+  const keep=[];
+  DATA.forEach(d=>{ const w=String(d.w||''); if(w.indexOf('__CUS__')===0){ if(!drop[w.toLowerCase()]) keep.push(d); } else keep.push(d); });
+  DATA.length=0; keep.forEach(d=>DATA.push(d));
+  // 索引已变：清除自加词相关的进度与今日队列，避免错位
+  CUSTOM=[]; saveCustom(); saveCusBackup();
+  try{ localStorage.removeItem(LS_DAY); }catch(e){}
+  daySet=[]; dayPtr=0; dayReviewCnt=0; dayNewCnt=0;
+  customMsg('已清空自加词，请重新生成今日任务','#16a34a');
+  document.getElementById('cusN').textContent='0';
+  try{ buildFilters('cardFilters'); buildFilters('listFilters'); applyFilters(); }catch(e){}
+  if(typeof document.getElementById('total')!=='undefined') document.getElementById('total').textContent=DATA.length;
+  if(typeof document.getElementById('allN')!=='undefined') document.getElementById('allN').textContent=DATA.length;
+  renderDay();
+}
+// 刷新后把自加词重新插回 DATA（必须在 loadProg/loadDay 之前执行）
+function restoreCustom(){
+  let list=[];
+  try{ list=JSON.parse(localStorage.getItem(LS_CUS))||[]; }catch(e){ list=[]; }
+  if(!list.length){
+    // 兼容旧备份
+    try{ const b=JSON.parse(localStorage.getItem('wb_cuswords')); if(b&&b.words) list=b.words; }catch(e){}
+  }
+  CUSTOM=list;
+  const exist={}; DATA.forEach(d=>{ if(!String(d.w).startsWith('__CUS__')) exist[d.w.toLowerCase()]=1; });
+  list.forEach(o=>{
+    if(exist[o.w.toLowerCase()]) return;
+    exist[o.w.toLowerCase()]=1;
+    if(!o.w || /[\x00-\x7f]/.test(o.cn)||!o.cn) { /* keep */ }
+    DATA.push({w:'__CUS__'+o.w, ip:o.ip||'', cn:o.cn||'（未填写释义）', ex:o.ex||'', exc:o.exc||'', lv:'拓展', star:3});
+  });
+  saveCustom();
+}
+function saveCusBackup(){
+  try{ localStorage.setItem('wb_cuswords',JSON.stringify({v:1,words:CUSTOM})); }catch(e){}
+}
+
 let dayReviewCnt=0, dayNewCnt=0;
 
 function setupDay(){
@@ -483,6 +661,9 @@ function loadDay(){
 }
 function saveDay(){ localStorage.setItem(LS_DAY,JSON.stringify({date:today(),set:daySet,ptr:dayPtr,rc:dayReviewCnt,nc:dayNewCnt})); }
 function saveDayStat(){}
+
+// 自加词在 DATA 里带 __CUS__ 前缀，显示时去掉
+function wName(d){ const w=String(d.w||''); return w.indexOf('__CUS__')===0 ? w.slice(7) : w; }
 
 function renderDay(){
   if(!daySet||!daySet.length){
@@ -512,18 +693,14 @@ function renderDay(){
       <div class="card" id="dayCard" style="cursor:default">
         <span class="pill ${isReview?'tagrev':'tagnew'}">${isReview?'🔁 复习词':'✨ 新词'} · ${Math.min(dayPtr+1,daySet.length)}/${daySet.length}</span>
         <span class="pill taglv">${d.lv}</span>
-        <div class="cw" style="font-size:30px;padding-top:8px">${d.w}</div>
+        <div class="cw" style="font-size:30px;padding-top:8px">${wName(d)}</div>
         <div class="cip">${d.ip}</div>
         <div style="margin-top:14px">
           <div class="ccn" style="font-size:18px;font-weight:700">${d.cn}</div>
           <div class="cex">${d.ex}</div>
           <div class="cexc">${d.exc}</div>
         </div>
-        <div class="cacts">
-          <button class="spk" onclick="sayWord(${i})">🔊 单词×3</button>
-          <button class="spk" onclick="sayEx(${i})">🔊 例句</button>
-          <button class="spk" onclick="sayBoth(${i})">🔊 全读</button>
-        </div>
+        <div class="cacts">${spkRow(i,true)}</div>
       </div>
       <div class="grade" style="margin-top:14px">
         <button class="g1" onclick="rateDay(${i},1)">✓已会</button>
@@ -564,9 +741,12 @@ document.addEventListener('keydown',e=>{
 document.getElementById('total').textContent=DATA.length;
 document.getElementById('allN').textContent=DATA.length;
 buildFilters('cardFilters'); buildFilters('listFilters');
+restoreCustom();
 loadProg(); loadDay();
+try{ document.getElementById('cusN').textContent=CUSTOM.length; }catch(e){}
 applyFilters();
 renderDay();
 </script>
+<div class="verbadge" id="verBadge">v1.5.6</div>
 </body>
 </html>
